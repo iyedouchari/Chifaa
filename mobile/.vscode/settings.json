@@ -1,0 +1,8 @@
+{
+  "terminal.integrated.env.windows": {
+    "GRADLE_USER_HOME": "${env:USERPROFILE}/.gradle-chifaa",
+    "ANDROID_HOME": "${env:LOCALAPPDATA}\\Android\\Sdk",
+    "PATH": "${env:LOCALAPPDATA}\\Android\\Sdk\\platform-tools;${env:LOCALAPPDATA}\\Android\\Sdk\\emulator;${env:LOCALAPPDATA}\\Android\\Sdk\\cmdline-tools\\19.0\\bin;${env:PATH}"
+  }
+}
+

@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+
+# Node
+node_modules/
+demo.pw
+*.log
+backoffice/dist/
+backoffice/staff-*.png
+mobile/screen-*.png
+.gradle/
+**/build/
+local.properties

@@ -1,0 +1,25 @@
+<resources>
+    <string name="space">Mon espace santé</string>
+    <string name="journey">Mon parcours</string>
+    <string name="checkin">Ajouter un bilan</string>
+    <string name="history">Historique</string>
+    <string name="cancer">Type de cancer</string>
+    <string name="phase">Phase de soins</string>
+    <string name="period">Période du diagnostic</string>
+    <string name="year">Année du diagnostic</string>
+    <string name="treatments">Traitements</string>
+    <string name="facility">Établissement</string>
+    <string name="fertility">Informations sur la fertilité souhaitées</string>
+    <string name="date_label">Date (AAAA-MM-JJ)</string>
+    <string name="effects">Effets ressentis</string>
+    <string name="missing">Liste officielle indisponible</string>
+    <string name="chart">Effets déclarés par bilan</string>
+    <string name="empty_history">Aucun bilan enregistré</string>
+    <string name="skip">Je préfère ne pas répondre</string>
+    <string-array name="cancers"><item>Sein</item><item>Col de l’utérus</item><item>Autre</item></string-array>
+    <string-array name="periods"><item>Moins d’un an</item><item>1 à 2 ans</item><item>3 à 5 ans</item><item>Plus de 5 ans</item></string-array>
+    <string-array name="facilities"><item>Hôpital public</item><item>Clinique privée</item><item>À l’étranger</item></string-array>
+    <string-array name="options"><item>Oui</item><item>Non</item></string-array>
+    <string-array name="therapies"><item>Chirurgie</item><item>Reconstruction</item><item>Chimiothérapie</item><item>Radiothérapie</item><item>Hormonothérapie</item><item>Thérapie ciblée</item><item>Immunothérapie</item></string-array>
+    <string name="fertility_section">Fertilité</string>
+</resources>
