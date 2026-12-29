@@ -12,7 +12,12 @@ $image='system-images;android-35;google_apis;x86_64'
 function Assert-Success { if ($LASTEXITCODE) { throw "Command failed ($LASTEXITCODE)" } }
 if ($Action -eq 'Test') { .\gradlew.bat testDebugUnitTest; exit $LASTEXITCODE }
 if ($Action -eq 'Build') { .\gradlew.bat assembleDebug; exit $LASTEXITCODE }
-if ($name -notin @(& $emu -list-avds)) {
+$availableDevices = @(& $emu -list-avds)
+Assert-Success
+if ($name -notin $availableDevices -and 'CHIFAA' -in $availableDevices) {
+    $name = 'CHIFAA'
+}
+if ($name -notin $availableDevices) {
     & "$bin\sdkmanager.bat" $image
     Assert-Success
     'no' | & "$bin\avdmanager.bat" create avd -n $name -k $image -d pixel_6
