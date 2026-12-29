@@ -12,6 +12,8 @@ demo.pw
 backoffice/dist/
 backoffice/staff-*.png
 mobile/screen-*.png
+mobile/keyboard-check.png
+.idea/
 .gradle/
 **/build/
 local.properties
