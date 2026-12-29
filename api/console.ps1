@@ -1,3 +1,4 @@
+param([switch]$StopOnly)
 # Restart only the local background server launched for this workspace.
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
@@ -11,6 +12,8 @@ if(Test-Path -LiteralPath 'local-server.log'){
         Stop-Process -InputObject $serverProcess -ErrorAction Stop
         if(-not $serverProcess.WaitForExit(10000)){throw 'Le serveur precedent ne repond pas.'}
     }
+    elseif ($StopOnly) { throw 'Le processus enregistre ne correspond pas au serveur sur le port 8080.' }
     Remove-Item -LiteralPath 'local-server.log'
 }
+if ($StopOnly) { return }
 node src/server.js
