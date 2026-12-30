@@ -1,0 +1,10 @@
+<Button
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/button_height"
+    android:textAllCaps="false"
+    android:textSize="@dimen/button_text"
+    android:layout_marginTop="@dimen/card_half_gap" android:layout_marginBottom="@dimen/card_half_gap"
+    android:paddingTop="@dimen/control_gap" android:paddingBottom="@dimen/control_gap"
+    android:paddingStart="@dimen/control_padding" android:paddingEnd="@dimen/control_padding"/>

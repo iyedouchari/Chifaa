@@ -1,0 +1,7 @@
+<resources>
+    <style name="ChifaaCard" parent="ChifaaCardBase">
+        <item name="android:elevation">@dimen/soft_card_elevation</item>
+        <item name="android:outlineAmbientShadowColor">@color/card_ambient</item>
+        <item name="android:outlineSpotShadowColor">@color/card_spot</item>
+    </style>
+</resources>

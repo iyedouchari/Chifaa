@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CHIFAA</string>
+    <string name="app_name" translatable="false">CHIFAA</string>
     <string name="care_notice">CHIFAA ne fournit ni diagnostic ni posologie.</string>
     <string name="age_title">Vérification de votre âge</string>
     <string name="age_message">Avez-vous 18 ans ou plus ?</string>
@@ -70,4 +70,9 @@
     <string name="optional_choice">Facultatif</string>
     <string name="session_check_error">Impossible de vérifier la session.</string>
     <string name="back_home_screen">Retour à l’accueil</string>
+    <string name="logo_letters" translatable="false">C H I F A A</string>
+    <string name="locale_switch" translatable="false">FR | عربي</string>
+    <string name="staff_login" translatable="false">Identifiant</string>
+    <string name="staff_password" translatable="false">Mot de passe</string>
+    <string name="staff_connect" translatable="false">Se connecter</string>
 </resources>

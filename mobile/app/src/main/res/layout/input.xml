@@ -1,0 +1,12 @@
+<EditText
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/input_height"
+    android:inputType="text"
+    android:importantForAutofill="no"
+    android:padding="@dimen/control_padding"
+    android:background="@drawable/outline"
+    android:layout_marginTop="@dimen/card_half_gap" android:layout_marginBottom="@dimen/card_half_gap"
+    android:textSize="@dimen/body"
+    android:saveEnabled="false"/>

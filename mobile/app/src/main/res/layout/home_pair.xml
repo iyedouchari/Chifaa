@@ -1,0 +1,28 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:layout_marginTop="@dimen/home_card_gap">
+    <LinearLayout
+        android:id="@+id/quiz"
+        android:orientation="vertical"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:paddingStart="@dimen/home_card_inset" android:paddingEnd="@dimen/home_card_inset"
+        android:paddingTop="@dimen/home_card_padding" android:paddingBottom="@dimen/home_card_padding"
+        android:layout_marginEnd="@dimen/home_card_gap"
+        style="@style/ChifaaCard"/>
+    <LinearLayout
+        android:id="@+id/profile"
+        android:orientation="vertical"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:background="@drawable/panel"
+        android:paddingStart="@dimen/home_card_inset" android:paddingEnd="@dimen/home_card_inset"
+        android:paddingTop="@dimen/home_card_padding" android:paddingBottom="@dimen/home_card_padding"
+        android:layout_marginStart="@dimen/home_card_gap"
+        style="@style/ChifaaCard"/>
+</LinearLayout>

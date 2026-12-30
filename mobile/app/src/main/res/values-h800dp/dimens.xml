@@ -1,0 +1,21 @@
+<resources>
+    <dimen name="step_icon">64dp</dimen>
+    <dimen name="step_icon_inset">19dp</dimen>
+    <dimen name="step_height">66dp</dimen>
+    <dimen name="step_card_margin">10dp</dimen>
+    <dimen name="home_tile_padding">6dp</dimen>
+    <dimen name="hero_inset">2dp</dimen>
+    <dimen name="home_header_pad">12dp</dimen>
+    <dimen name="home_card_inset">15dp</dimen>
+    <dimen name="home_card_padding">10dp</dimen>
+    <dimen name="home_top_gap">18dp</dimen>
+    <dimen name="home_path_gap">5dp</dimen>
+    <dimen name="home_side">20dp</dimen>
+    <dimen name="home_title_size">25sp</dimen>
+    <dimen name="home_tagline_size">15sp</dimen>
+    <dimen name="home_body_gap">6dp</dimen>
+    <dimen name="home_header_side">18dp</dimen>
+    <dimen name="home_card_text">16sp</dimen>
+    <dimen name="home_card_gap">7dp</dimen>
+    <dimen name="home_brand_side">68dp</dimen>
+</resources>

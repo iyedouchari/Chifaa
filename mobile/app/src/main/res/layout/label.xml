@@ -1,0 +1,9 @@
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textSize="@dimen/body"
+    android:textColor="#332430"
+    android:layout_marginTop="@dimen/text_margin" android:layout_marginBottom="@dimen/text_margin"
+    android:breakStrategy="simple"
+    android:lineSpacingExtra="@dimen/body_leading"/>

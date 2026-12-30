@@ -7,4 +7,9 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="berry">#95305A</color>
+    <color name="field_edge">#EAC4D2</color>
+    <color name="field_focus">#BD6688</color>
+    <color name="card_ambient">#C87596</color>
+    <color name="card_spot">#CB8BA4</color>
 </resources>

@@ -1,0 +1,56 @@
+plugins {
+    alias libs.plugins.android.application
+}
+
+android {
+    namespace = "com.example.chifaa"
+    compileSdk {
+        version = release(37)
+    }
+
+    defaultConfig {
+        applicationId = "com.example.chifaa"
+        minSdk = 24
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+        def apiUrl = providers.gradleProperty("chifaaApiBaseUrl").orElse("http://10.0.2.2:8080/api/v1").get()
+        if (!(apiUrl ==~ 'https?://[A-Za-z0-9.:-]+/api/v1/?')) {
+            throw new GradleException("Invalid chifaaApiBaseUrl")
+        }
+        buildConfigField("String", "CHIFAA_API_URL", "\"${apiUrl}\"")
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    // The patient may switch between Arabic and French while the device keeps its own locale.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+dependencies {
+    implementation("androidx.activity:activity:1.8.2")
+    implementation("androidx.room:room-runtime:2.6.1")
+    annotationProcessor("androidx.room:room-compiler:2.6.1")
+    testImplementation("org.json:json:20240303")
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
+}

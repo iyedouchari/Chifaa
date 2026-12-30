@@ -1,0 +1,44 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:minHeight="@dimen/step_height"
+    android:gravity="center_vertical"
+    android:layout_marginTop="@dimen/hero_inset" android:layout_marginBottom="@dimen/hero_inset">
+    <View android:id="@+id/indent" android:layout_width="0dp" android:layout_height="1dp"/>
+    <ImageView
+        android:contentDescription="@null"
+        android:id="@+id/symbol"
+        android:layout_width="@dimen/step_icon"
+        android:layout_height="@dimen/step_icon"
+        android:padding="@dimen/step_icon_inset"/>
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/step_card_margin"
+        android:layout_marginEnd="@dimen/step_card_margin"
+        android:layout_marginTop="@dimen/hero_inset"
+        android:layout_marginBottom="@dimen/hero_inset"
+        android:paddingStart="@dimen/home_card_inset" android:paddingEnd="@dimen/home_card_inset"
+        android:paddingTop="@dimen/home_tile_padding" android:paddingBottom="@dimen/home_tile_padding"
+        android:background="@drawable/panel"
+        style="@style/ChifaaCard">
+        <TextView
+            android:id="@+id/caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/body"
+            android:textStyle="bold"
+            android:textColor="#392630"/>
+        <TextView
+            android:id="@+id/hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/secondary"
+            android:layout_marginTop="@dimen/hero_inset"
+            android:textColor="#785F6A"/>
+    </LinearLayout>
+</LinearLayout>
