@@ -119,6 +119,49 @@ public class StaffTest extends UiTest {
         see(R.string.create_patient);
     }
 
+    @Test public void adminManagesAccounts() {
+        Assume.assumeTrue(sandbox());
+        signIn("admin");
+        see("5 actifs   ·   0 inactifs");
+        tap("Ajouter un compte");
+        type(0,"agent.demo");
+        tap("Rôle");
+        option("Équipe contenu");
+        type(1,"Exemple-local-2026");
+        type(2,"Exemple-local-2026");
+        tap("Créer le compte");
+        see("agent.demo");
+        see("6 actifs   ·   0 inactifs");
+        type("agent.demo");
+        see("1 / 6 comptes");
+        tap("Modifier");
+        type(0,"agent.test");
+        tap("Rôle");
+        option("Relecteur clinique");
+        tap("Compte actif");
+        tap("Enregistrer");
+        confirm();
+        see("5 actifs   ·   1 inactifs");
+        tap("Statut");
+        option("Inactif");
+        see("agent.test");
+        absent("admin");
+        tap("Rôle");
+        option("Relecteur clinique");
+        see("1 / 6 comptes");
+        tap("Modifier");
+        tap("Compte actif");
+        type(1,"Remplacement-test-2026");
+        type(2,"Remplacement-test-2026");
+        tap("Enregistrer");
+        confirm();
+        see("6 actifs   ·   0 inactifs");
+        tap("Actualiser");
+        see("agent.test");
+        tap("Se déconnecter");
+        see(R.string.create_patient);
+    }
+
     @Test public void fourRoles() {
         Assume.assumeTrue(sandbox());
         for (String role : Arrays.asList("content","clinical","safety","data")) {

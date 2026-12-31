@@ -14,7 +14,7 @@ const key=()=>randomBytes(32)
 async function start(){
  const {db,pool}=await isolated({appRole:false})
  try{
-  for(const [id,role] of Object.entries({clinical:'Clinical reviewer',content:'Content team',safety:'Safety reviewer',data:'Data steward'})){
+  for(const [id,role] of Object.entries({admin:'Admin',clinical:'Clinical reviewer',content:'Content team',safety:'Safety reviewer',data:'Data steward'})){
    await db.query('INSERT INTO staff(staff_id,login,role,password_hash,mfa_enabled) VALUES($1,$1,$2,$3,false)',[id,role,await argon.hash('navigation-test')])
   }
   await db.query('SET LOCAL ROLE chifaa_app')

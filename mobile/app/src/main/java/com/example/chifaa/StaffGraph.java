@@ -110,12 +110,8 @@ final class StaffGraph extends Screen {
     void home() {
         header(roles.get(a.area), "Espace équipe   ·   " + staffLabel(id),a.area,a::logout);
         if (a.area.equals("admin")) {
-            a.heading("Comptes de l’équipe");
-            for (JSONObject account : accounts) {
-                LinearLayout box = a.panel();
-                a.title(box,account.optString("login"), R.dimen.subheading);
-                a.text(box,account.optString("role") + " · " + (account.optBoolean("active") ? "Actif" : "Inactif"));
-            }
+            new StaffAccounts(this).show();
+            return;
         } else a.heading("Mes outils");
         for (String key : rights.get(a.area)) {
             LinearLayout box = a.panel();

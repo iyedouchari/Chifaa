@@ -14,7 +14,7 @@ async function isolated({appRole=true}={}){
   const schema='test_'+randomBytes(8).toString('hex')
   await db.query('CREATE SCHEMA '+schema)
   await db.query('SET LOCAL search_path TO '+schema)
-  for(const name of ['schema','migrations/002_decisions','migrations/003_workflows','migrations/004_chat_faq','migrations/006_clinical_reviews']){
+  for(const name of ['schema','migrations/002_decisions','migrations/003_workflows','migrations/004_chat_faq','migrations/006_clinical_reviews','migrations/007_staff_permissions']){
    const sql=fs.readFileSync(path.join(__dirname,'../../db',name+'.sql'),'utf8').replace(/^(BEGIN|COMMIT);\s*$/gm,'')
    await db.query(sql)
   }

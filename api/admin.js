@@ -16,7 +16,9 @@ async function main(){
  const db=adminClient()
  await db.connect()
  try{
-  if(process.argv[2]==='migrate-reviews'){
+  if(process.argv[2]==='migrate-staff'){
+   await db.query(fs.readFileSync(path.join(__dirname,'../db/migrations/007_staff_permissions.sql'),'utf8'))
+  }else if(process.argv[2]==='migrate-reviews'){
    await db.query(fs.readFileSync(path.join(__dirname,'../db/migrations/006_clinical_reviews.sql'),'utf8'))
   }else if(process.argv[2]==='migrate-name'){
    await db.query(fs.readFileSync(path.join(__dirname,'../db/migrations/005_display_name.sql'),'utf8'))
@@ -24,6 +26,7 @@ async function main(){
    await db.query(fs.readFileSync(path.join(__dirname,'../db/migrations/003_workflows.sql'),'utf8'))
    console.log('003 applied')
    await db.query(fs.readFileSync(path.join(__dirname,'../db/migrations/004_chat_faq.sql'),'utf8'))
+   await db.query(fs.readFileSync(path.join(__dirname,'../db/migrations/007_staff_permissions.sql'),'utf8'))
   }else if(process.argv[2]==='migrate-faq'){
    await db.query(fs.readFileSync(path.join(__dirname,'../db/migrations/004_chat_faq.sql'),'utf8'))
    console.log('004 applied')

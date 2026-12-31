@@ -44,3 +44,62 @@ test('B1 role isolation, session revocation and disabled staff',{skip:!connectio
     await pool.end();
   }
 });
+
+test('Admin manages staff with restricted SQL grants and immediate session invalidation',
+  {skip:!process.env.CHIFAA_ROLLBACK},async()=>{
+  const {db,pool}=await require('./rollback').isolated({appRole:false});
+  try{
+    const api=request(createApp({pool,config:{jwtSecret:crypto.randomBytes(32)}}));
+    const password=crypto.randomBytes(18).toString('hex');
+    const reset=crypto.randomBytes(18).toString('hex');
+    const login=(login,pass=password)=>api.post('/api/v1/staff/login').send({login,password:pass});
+    await db.query("INSERT INTO staff(staff_id,login,role,password_hash,mfa_enabled) VALUES('owner','owner','Admin',$1,false)",[await argon.hash(password)]);
+    await db.query('SET LOCAL ROLE chifaa_app');
+    const token=(await login('owner').expect(200)).body.access_token;
+    const base='/api/v1/staff/accounts';
+    const auth=(req,key=token)=>req.set('Authorization','Bearer '+key);
+    const change=(id,body,key)=>auth(api.put(base+'/'+id),key).send(body);
+    const create=body=>auth(api.post(base)).send(body);
+    const list=()=>auth(api.get('/api/v1/staff/sections/admin'));
+    const input={login:'agent',password,role:'Content team'};
+    await api.post(base).send(input).expect(401);
+    await create({...input,role:'Unknown'}).expect(400);
+    await create({...input,password:'short'}).expect(400);
+    const row=(await create(input).expect(201)).body;
+    const id=row.staff_id;
+    assert.equal(row.active,true);
+    assert.ok(!('password_hash' in row));
+    await create(input).expect(409);
+    const other=(await login('agent').expect(200)).body.access_token;
+    await auth(api.post(base),other).send(input).expect(403);
+    await change(id,{role:'Admin'},other).expect(403);
+    await change('owner',{active:false}).expect(409);
+    await change('owner',{role:'Clinical reviewer'}).expect(409);
+    await change(id,{login:'owner'}).expect(409);
+    await change(id,{login:'editor',role:'Clinical reviewer'}).expect(200);
+    await auth(api.get('/api/v1/staff/sections/content'),other).expect(401);
+    const clinical=()=>api.get('/api/v1/staff/sections/clinical');
+    const session=(await login('editor').expect(200)).body.access_token;
+    await auth(clinical(),session).expect(200);
+    await change(id,{active:false}).expect(200);
+    await login('editor').expect(401);
+    await auth(clinical(),session).expect(401);
+    const items=(await list().expect(200)).body.accounts;
+    assert.equal(items.filter(x=>x.active).length,1);
+    assert.equal(items.filter(x=>!x.active).length,1);
+    assert.ok(items.every(x=>!('password_hash' in x)));
+    await change(id,{active:true}).expect(200);
+    await auth(clinical(),session).expect(401);
+    const before=(await login('editor').expect(200)).body.access_token;
+    await change(id,{password:reset}).expect(200);
+    await auth(clinical(),before).expect(401);
+    await login('editor').expect(401);
+    await login('editor',reset).expect(200);
+    const {rows:[stored]}=await db.query('SELECT password_hash FROM staff WHERE staff_id=$1',[id]);
+    assert.ok(stored.password_hash.startsWith('$argon2id$'));
+    assert.ok(await argon.verify(stored.password_hash,reset));
+    await auth(api.delete(base+'/'+id)).expect(404);
+    await auth(api.post('/api/v1/staff/logout')).expect(204);
+    await list().expect(401);
+  }finally{await pool.end()}
+});
