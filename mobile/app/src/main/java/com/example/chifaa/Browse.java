@@ -101,7 +101,10 @@ final class Browse extends Screen {
         filters.setPadding(0,a.px(R.dimen.filter_gap),0,0);
         Set<String> topics = new LinkedHashSet<>();
         for (JSONObject item : listing.items) topics.add(item.optString(library ? "topic" : "service_type"));
-        if (!category.isEmpty() && !topics.contains(category)) category = "";
+        if (!category.isEmpty() && !topics.contains(category)) {
+            if (!library && Arrays.asList(TYPES).contains(category)) topics.add(category);
+            else category = "";
+        }
         LinearLayout row = chips(filters);
         chip(row,s(R.string.all_items),category.isEmpty(), () -> {
             category = "";

@@ -24,7 +24,7 @@ final class CompanionReply {
         {"consultation", "rendez vous", "موعد"},
         {"effets secondaires", "effets indesirables", "الاثار الجانبية"},
         {"diagnostic", "diagnostique", "التشخيص"},
-        {"traitements possibles", "traitements du cancer", "انواع العلاج"},
+        {"traitements possibles","types de traitements", "traitements du cancer", "انواع العلاج"},
         {"types de cancer", "types du cancer", "types de cancer du sein"},
         {"stades du cancer", "stades du cancer du sein", "stade du cancer"},
         {"cancer du sein", "سرطان الثدي"}
@@ -47,10 +47,19 @@ final class CompanionReply {
         return false;
     }
 
+    static boolean asks(String question, String... keys) {
+        return has(" " + String.join(" ", Browse.words(question)) + " ", keys);
+    }
+
     private static String[] concept(String question) {
         String words = " " + String.join(" ", Browse.words(question)) + " ";
         for (String[] topic : TOPICS) if (has(words,topic)) return topic;
         return null;
+    }
+
+    static String lookup(String question) {
+        String[] topic = concept(question);
+        return topic == null ? "" : topic[0];
     }
 
     private static boolean relevant(JSONObject sheet, String[] topic) {
@@ -63,7 +72,8 @@ final class CompanionReply {
     static boolean needsLibrary(String question, JSONObject message) {
         if (message.optBoolean("distress_flag")) return false;
         String text = value(message,"message_text").trim();
-        if (value(message,"content_id").isEmpty()) return noMatch(text) && concept(question) != null;
+        if (value(message,"content_id").isEmpty())
+            return (noMatch(text) || "M5:search".equals(value(message,"topic_tag"))) && concept(question) != null;
         return concept(question) != null || !text.contains(CITATION);
     }
 
@@ -74,6 +84,7 @@ final class CompanionReply {
 
     static String serviceCategory(String question) {
         String words = " " + String.join(" ", Browse.words(question)) + " ";
+        if (has(words,"specialiste","مختص")) return "Fertility";
         if (has(words,"psychologue","psy","soutien psychologique","طبيب نفسي")) return "Psychological";
         if (has(words,"aide financiere","argent","مساعدة مالية")) return "Financial";
         if (has(words,"aide juridique","مساعدة قانونية")) return "Legal";
@@ -88,7 +99,9 @@ final class CompanionReply {
         String text = value(message,"message_text").trim();
         String id = value(message,"content_id");
         // Safety, refusal, social and withdrawn-content replies must stay intact.
-        if (message.optBoolean("distress_flag") || (id.isEmpty() && !noMatch(text)))
+        String intent = value(message,"topic_tag");
+        boolean navigation = "M5:guide".equals(intent) || "M5:unmatched".equals(intent) || "M5:search".equals(intent);
+        if (message.optBoolean("distress_flag") || (id.isEmpty() && !noMatch(text) && !navigation))
             return new CompanionReply(text,"","",Destination.NONE,false);
 
         String words = " " + String.join(" ", Browse.words(question)) + " ";
@@ -97,11 +110,11 @@ final class CompanionReply {
             return guide(Destination.CARE);
         if (has(words,"modifier mon profil","changer la langue","mon profil","تغيير اللغة","ملفي الشخصي"))
             return guide(Destination.PROFILE);
-        if (has(words,"ajouter un bilan","anciens bilans","historique des bilans","nouveau bilan","اضافة تقييم"))
+        if (has(words,"suivre mes effets secondaires","ajouter un bilan","anciens bilans","historique des bilans","nouveau bilan","اضافة تقييم"))
             return guide(Destination.HEALTH);
         if (has(words,"consentement","consentements","exporter mes donnees","supprimer mon compte","حذف حسابي"))
             return guide(Destination.PRIVACY);
-        if (!serviceCategory(question).isEmpty() || has(words,"specialiste","مختص"))
+        if (!serviceCategory(question).isEmpty())
             return guide(Destination.DIRECTORY);
 
         String[] topic = concept(question);
@@ -111,10 +124,15 @@ final class CompanionReply {
         }
         if (topic != null && (linked == null || !relevant(linked,topic))) {
             JSONObject match = null;
+            boolean arabic = question.matches("(?s).*\\p{IsArabic}.*");
             for (JSONObject sheet : sheets) {
+                String language = value(sheet,"language");
+                if (!language.isEmpty() && (arabic ? "French".equals(language) : !"French".equals(language))) continue;
                 if (!relevant(sheet,topic) || value(sheet,"source_reference").trim().isEmpty()
                         || value(sheet,"content_id").isEmpty() || value(sheet,"content_text").trim().isEmpty()) continue;
-                if (match == null || value(sheet,"review_date").compareTo(value(match,"review_date")) > 0)
+                if (match == null || (match.optBoolean("is_fictional") && !sheet.optBoolean("is_fictional"))
+                        || (match.optBoolean("is_fictional")==sheet.optBoolean("is_fictional")
+                        && value(sheet,"review_date").compareTo(value(match,"review_date")) > 0))
                     match = sheet;
             }
             if (match != null && (id.isEmpty() || linked != null)) {

@@ -214,7 +214,7 @@ final class Portal extends Screen {
     }
 
     void sheet(String id, Runnable previous) { library.open(id, previous); }
-    void browseSheets(Runnable back) { library.open("", back); }
+    void browseSheets(String query, Runnable back) { library.open(query, back); }
     void healthSpace() { space.load(); }
     void dataSettings() { privacy.open(); }
     void findService(String category, Runnable back) { directory.open("", category, back); }

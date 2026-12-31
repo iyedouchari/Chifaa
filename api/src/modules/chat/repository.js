@@ -20,14 +20,14 @@ async function owned(db,id,session){
 async function send(db,id,session,message,respond){
  await owned(db,id,session)
  const start=Date.now()
- const {alert,reply,article}=await respond(db,message)
+ const {alert,reply,article,topic}=await respond(db,message)
  const language=/\p{Script=Arabic}/u.test(message)?(/[A-Za-z]/.test(message)?'Mixed':'MSA'):'French'
  await db.query(`INSERT INTO messages(session_id,sender_role,message_text,detected_language,topic_tag,distress_flag,message_timestamp)
   VALUES($1,'User',$2,$3,$4,$5,clock_timestamp())`,[session,message,language,article?.topic,!!alert])
  await db.query(`INSERT INTO messages(session_id,sender_role,message_text,detected_language,topic_tag,distress_flag,
     content_id,response_latency_ms,message_timestamp,kb_version)
     VALUES($1,'AI',$2,'French',$3,$4,$5,$6,clock_timestamp(),CASE WHEN $5::varchar IS NOT NULL
-    THEN 'KB-'||to_char($7::date,'YYYYMMDD') END)`,[session,reply,article?.topic,!!alert,article?.content_id,Math.max(0,Date.now()-start),article?.review_date])
+    THEN 'KB-'||to_char($7::date,'YYYYMMDD') END)`,[session,reply,article?.topic??topic,!!alert,article?.content_id,Math.max(0,Date.now()-start),article?.review_date])
  if(alert)await db.query('INSERT INTO safety_events(user_pid,session_id,trigger_type,severity) VALUES($1,$2,$3,$4)',[id,session,alert.trigger_type,alert.severity])
 }
 async function rate(db,id,session,body){

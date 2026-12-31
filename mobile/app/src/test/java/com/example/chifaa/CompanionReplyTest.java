@@ -79,4 +79,27 @@ public class CompanionReplyTest {
         assertEquals(CompanionReply.Destination.CARE,
                 CompanionReply.resolve("Puis-je arrêter mon traitement ?",fallback(),Collections.emptyList()).destination);
     }
+    @Test public void preferFrenchAndReviewedContentOverNewerDemonstrations() throws Exception {
+        JSONObject fr=sheet("Fatigue").put("language","French").put("content_id","fr")
+                .put("is_fictional",false).put("review_date","2025-01-02");
+        JSONObject demo=sheet("Fatigue").put("language","French").put("review_date","2026-12-01");
+        JSONObject ar=sheet("Fatigue").put("language","MSA").put("content_id","ar");
+        List<JSONObject> sheets=Arrays.asList(ar,demo,fr);
+        CompanionReply answer=CompanionReply.resolve("Je suis fatiguée.",fallback(),sheets);
+        assertEquals("fr",answer.contentId);
+        assertFalse(answer.demo);
+        assertTrue(CompanionReply.resolve("Je suis fatiguée.",fallback(),Collections.singletonList(ar)).contentId.isEmpty());
+    }
+
+    @Test public void supervisorAndUnavailableContentHavePriority() {
+        JSONObject alert=json("message_text","Soutien","distress_flag",true,"topic_tag","M5:guide");
+        assertEquals("Soutien",CompanionReply.resolve("Ajouter un bilan",alert,Collections.emptyList()).text);
+        JSONObject removed=json("message_text","Cette fiche n’est plus disponible.");
+        assertEquals(CompanionReply.Destination.NONE,
+                CompanionReply.resolve("Je suis fatiguée.",removed,Collections.singletonList(sheet("Fatigue"))).destination);
+        assertEquals("Fertility",CompanionReply.serviceCategory("Où trouver un spécialiste ?"));
+        JSONObject guide=json("message_text","Navigation","topic_tag","M5:guide");
+        assertEquals(CompanionReply.Destination.HEALTH,
+                CompanionReply.resolve("Comment suivre mes effets secondaires ?",guide,Collections.emptyList()).destination);
+    }
 }

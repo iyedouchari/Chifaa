@@ -369,6 +369,21 @@ public class PortalTest extends UiTest {
         }
     }
 
+    @Test public void companionGuidesAndUnknownTopic() {
+        register(true,"00000009");
+        tap(R.string.chat);
+        tap(R.string.new_chat);
+        see(R.string.companion_greeting);
+        type("Question non reconnue");
+        tap(R.string.send);
+        see(R.string.fallback);
+        type("Comment exporter mes données ?");
+        tap(R.string.send);
+        contains(s(R.string.export_data));
+        tap(R.string.privacy);
+        see(R.string.export_data);
+    }
+
     @Test public void companionShowsSourceAndKeepsEditedRating() {
         register(true,"00000008");
         tap(R.string.chat);
@@ -457,8 +472,8 @@ public class PortalTest extends UiTest {
             JSONObject exported = new JSONObject(saveExport("json", "application/json"));
             assertTrue(exported.length() > 0);
         }
-        tap("JSON");
-        option("CSV");
+        see("JSON");
+        tap("CSV");
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             String csv = saveExport("csv","text/csv");
             assertTrue(csv.startsWith("section,json\r\n"));

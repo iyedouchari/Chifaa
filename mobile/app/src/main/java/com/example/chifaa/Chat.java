@@ -156,8 +156,10 @@ final class Chat extends Screen {
         }
         if (user) return;
         if (distress || (messageText.isEmpty() && reply.destination == CompanionReply.Destination.NONE)) {
+            if (distress && !messageText.contains("urgences")) a.text(box,tr("Si vous êtes en danger immédiat, contactez les urgences locales ou demandez à une personne de confiance de rester avec vous.",
+                    "إذا كنت في خطر فوري فاتصلي بالطوارئ المحلية أو اطلبي من شخص موثوق البقاء معك."));
             if (messageText.isEmpty()) a.text(box,s(R.string.orientation));
-            a.action(box,s(R.string.directory),false,portal::directory);
+            a.action(box,s(R.string.directory),false,() -> portal.findService("Psychological",this::render));
         } else {
             showSource(box,reply,question);
         }
@@ -167,18 +169,27 @@ final class Chat extends Screen {
     void showSource(LinearLayout box, CompanionReply reply, String question) {
         switch (reply.destination) {
             case PROFILE:
-                a.text(box,tr("Ouvrez « Mon profil » pour modifier vos informations ou changer de langue.",
-                        "افتحي ملفك الشخصي لتعديل معلوماتك أو تغيير اللغة."));
-                a.action(box,s(R.string.profile_title),false,portal::profile);
+                if (CompanionReply.asks(question,"langue","اللغة")) {
+                    a.text(box,tr("Sur l’accueil, touchez le bouton de langue en haut à droite.",
+                            "من الصفحة الرئيسية اضغطي زر اللغة في الأعلى."));
+                    a.action(box,tr("Changer la langue","تغيير اللغة"),false,portal.patient::language);
+                } else {
+                    a.text(box,tr("Ouvrez « Mon profil » puis « Modifier mon profil ».",
+                            "افتحي ملفي الشخصي ثم تعديل الملف."));
+                    a.action(box,s(R.string.profile_title),false,portal::profile);
+                }
                 return;
             case HEALTH:
-                a.text(box,tr("Retrouvez vos bilans et ajoutez un bilan dans « Mon espace santé ».",
-                        "راجعي تقييماتك أو أضيفي تقييماً في مساحتي الصحية."));
+                a.text(box,CompanionReply.asks(question,"anciens","historique")
+                        ? tr("Mon espace santé → Historique : retrouvez vos anciens bilans.","مساحتي الصحية ← السجل لمراجعة تقييماتك السابقة.")
+                        : tr("Mon espace santé → Ajouter un bilan : enregistrez vos effets secondaires et parlez-en à votre équipe soignante.",
+                             "مساحتي الصحية ← إضافة تقييم لتسجيل الآثار الجانبية ومناقشتها مع فريقك الطبي."));
                 a.action(box,s(R.string.space),false,portal::healthSpace);
                 return;
             case PRIVACY:
-                a.text(box,tr("Dans « Mes données », gérez vos consentements, exportez vos données ou demandez la suppression de votre compte.",
-                        "في بياناتي يمكنك إدارة الموافقات وتصدير البيانات وطلب حذف الحساب."));
+                int step = CompanionReply.asks(question,"exporter") ? R.string.export_data
+                        : CompanionReply.asks(question,"supprimer","حذف") ? R.string.delete_account : R.string.consents_title;
+                a.text(box,s(R.string.privacy) + " → " + s(step));
                 a.action(box,s(R.string.privacy),false,portal::dataSettings);
                 return;
             case CARE:
@@ -187,15 +198,38 @@ final class Chat extends Screen {
                 a.action(box,s(R.string.directory),false,portal::directory);
                 return;
             case DIRECTORY:
-                a.text(box,tr("Consultez l’annuaire et filtrez les services par catégorie et gouvernorat.",
-                        "ابحثي في الدليل حسب نوع الخدمة والولاية."));
                 String category = CompanionReply.serviceCategory(question);
-                a.action(box,s(R.string.directory),false,() -> portal.findService(category,this::render));
+                String service = label(category,Browse.TYPES,R.array.public_categories);
+                a.text(box,tr("Annuaire → « " + service + " ». Filtrez ensuite par gouvernorat.",
+                        "الدليل ← " + service + ". اختاري الولاية."));
+                a.action(box,s(R.string.directory),true,() -> portal.findService(category,this::render));
                 return;
             case LIBRARY:
+                if (CompanionReply.asks(question,"fatiguee","fatigue","epuisement","nausees","nausee","متعبة","الغثيان")) {
+                    a.text(box,tr("Vous pouvez noter cet effet dans votre bilan et en parler à votre équipe soignante.",
+                            "يمكنك تسجيل هذا الأثر في تقييمك ومناقشته مع فريقك الطبي."));
+                    a.action(box,s(R.string.space),false,portal::healthSpace);
+                }
+                if (CompanionReply.asks(question,"douleur","douleurs","الالم"))
+                    a.text(box,tr("Je ne peux pas déterminer la cause de vos douleurs. Contactez votre équipe soignante.",
+                            "لا أستطيع تحديد سبب الألم. تواصلي مع فريقك الطبي."));
+                if (CompanionReply.asks(question,"enfants","grossesse","enceinte","fertilite","الخصوبة","الحمل")) {
+                    a.text(box,tr("Discutez de votre situation avec un spécialiste de la fertilité.",
+                            "ناقشي وضعك مع مختص في الخصوبة."));
+                    a.action(box,tr("Annuaire · Fertilité","الدليل · الخصوبة"),false,
+                            () -> portal.findService("Fertility",this::render));
+                }
+                if (CompanionReply.asks(question,"cheveux","alopecie","الشعر"))
+                    a.action(box,tr("Prothèses et perruques","الأطراف الاصطناعية والشعر المستعار"),false,
+                            () -> portal.findService("Prosthetics and wigs",this::render));
                 if (reply.contentId.isEmpty()) {
-                    a.text(box,s(R.string.fallback));
-                    a.action(box,s(R.string.library),false,() -> portal.browseSheets(this::render));
+                    String topic = CompanionReply.lookup(question);
+                    if (topic.isEmpty()) a.text(box,s(R.string.fallback));
+                    else {
+                        a.text(box,tr("Aucune fiche validée trouvée sur ce sujet. Pour une information adaptée à votre situation, consultez votre équipe soignante.",
+                                "لم أجد بطاقة معتمدة حول الموضوع. استشيري فريقك الطبي للحصول على معلومات تناسب حالتك."));
+                        a.action(box,s(R.string.library),false,() -> portal.browseSheets(topic,this::render));
+                    }
                     a.action(box,s(R.string.directory),false,portal::directory);
                     return;
                 }

@@ -118,9 +118,25 @@ final class Privacy extends Screen {
 
     void export() {
         start(this::list, s(R.string.export_data));
-        String[] choices = {"JSON","CSV"};
-        a.choice(root, s(R.string.export_format), choices, choices, format, key -> format = key);
-        a.go(s(R.string.export_data), () -> a.run(() -> exportText(get("/me/export"), format), text -> {
+        a.title(root, s(R.string.export_format), R.dimen.secondary);
+        RadioGroup formats = new RadioGroup(a.local);
+        formats.setOrientation(LinearLayout.HORIZONTAL);
+        root.addView(formats, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        for (String name : new String[]{"JSON","CSV"}) {
+            RadioButton option = new RadioButton(a.local);
+            option.setId(View.generateViewId());
+            option.setText(name);
+            option.setMinHeight(a.px(R.dimen.touch_min));
+            a.font(option, R.dimen.body);
+            formats.addView(option, new RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            if (name.equals(format)) formats.check(option.getId());
+            option.setOnClickListener(v -> format = name);
+        }
+        a.go(s(R.string.export_data), () -> saveExport(format));
+    }
+
+    private void saveExport(String format) {
+        a.run(() -> exportText(get("/me/export"), format), text -> {
             payload = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             a.exporter = this;
             Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -132,7 +148,7 @@ final class Privacy extends Screen {
                 a.exporter = null;
                 a.notice(s(R.string.error_general));
             }
-        }));
+        });
     }
 
     void write(android.net.Uri destination) {
