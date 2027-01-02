@@ -214,26 +214,499 @@ final class Portal extends Screen {
     }
 
     void sheet(String id, Runnable previous) { library.open(id, previous); }
-    void browseSheets(String query, Runnable back) { library.open(query, back); }
+    void browseSheets(Runnable back) { library.open("", back); }
     void healthSpace() { space.load(); }
     void dataSettings() { privacy.open(); }
     void findService(String category, Runnable back) { directory.open("", category, back); }
     void directory() { directory.open(); }
+    private static final class QuizQuestion {
+        final String question;
+        final String[] options;
+        final int correctIndex;
+
+        QuizQuestion(String question, String[] options, int correctIndex) {
+            this.question = question;
+            this.options = options;
+            this.correctIndex = correctIndex;
+        }
+    }
+
+    private QuizQuestion[] quizQuestions() {
+        return new QuizQuestion[]{
+            new QuizQuestion(
+                "Qu'est-ce que le cancer du sein ?",
+                new String[]{
+                    "Une infection du tissu mammaire",
+                    "Une multiplication incontrôlée de cellules anormales dans le sein",
+                    "Une maladie qui touche uniquement les femmes âgées",
+                    "Une inflammation temporaire du sein"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Quel est l'un des signes les plus fréquents du cancer du sein ?",
+                new String[]{
+                    "Une douleur à la tête",
+                    "Une boule ou une masse dans le sein",
+                    "Une douleur au genou",
+                    "Une perte de vision"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Une boule découverte dans le sein signifie-t-elle toujours qu'il s'agit d'un cancer ?",
+                new String[]{
+                    "Oui, dans tous les cas",
+                    "Non, aucune boule ne peut être cancéreuse",
+                    "Oui, si elle est indolore",
+                    "Non, la plupart des masses mammaires sont bénignes"
+                },
+                3
+            ),
+            new QuizQuestion(
+                "Quel changement de la peau du sein peut être un signe d'alerte ?",
+                new String[]{
+                    "Une peau qui ressemble à une peau d'orange",
+                    "Une peau légèrement bronzée",
+                    "Une peau plus sèche en hiver",
+                    "Une peau qui transpire"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Les hommes peuvent-ils développer un cancer du sein ?",
+                new String[]{
+                    "Non, jamais",
+                    "Oui, mais c'est rare",
+                    "Oui, aussi fréquemment que les femmes",
+                    "Seulement avant l'âge de 20 ans"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Quel examen est principalement utilisé pour le dépistage du cancer du sein ?",
+                new String[]{
+                    "La radiographie pulmonaire",
+                    "La mammographie",
+                    "L'électrocardiogramme",
+                    "L'analyse d'urine"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Quel est l'objectif principal du dépistage du cancer du sein ?",
+                new String[]{
+                    "Détecter la maladie à un stade précoce, avant l'apparition des symptômes",
+                    "Éviter toutes les maladies mammaires",
+                    "Remplacer les consultations médicales",
+                    "Déterminer le groupe sanguin"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Lequel de ces facteurs peut augmenter le risque de cancer du sein ?",
+                new String[]{
+                    "La consommation d'alcool",
+                    "La consommation d'eau",
+                    "La lecture quotidienne",
+                    "Le port de vêtements amples"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Comment évolue généralement le risque de cancer du sein avec l'âge ?",
+                new String[]{
+                    "Il diminue toujours avec l'âge",
+                    "Il augmente généralement avec l'âge",
+                    "Il reste identique toute la vie",
+                    "Il disparaît après 50 ans"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Les antécédents familiaux de cancer du sein peuvent-ils influencer le risque ?",
+                new String[]{
+                    "Non, ils n'ont aucune influence",
+                    "Oui, ils peuvent augmenter le risque",
+                    "Seulement chez les hommes",
+                    "Uniquement chez les personnes de moins de 20 ans"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Les mutations des gènes BRCA1 et BRCA2 peuvent-elles augmenter le risque de cancer du sein ?",
+                new String[]{
+                    "Non, ces gènes n'ont aucun rapport avec le cancer",
+                    "Oui, certaines mutations augmentent considérablement le risque",
+                    "Elles provoquent uniquement des maladies cardiaques",
+                    "Elles empêchent le développement des cellules cancéreuses"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Un écoulement inhabituel du mamelon, surtout s'il est sanglant, doit-il être examiné ?",
+                new String[]{
+                    "Non, c'est toujours normal",
+                    "Oui, il nécessite une évaluation médicale",
+                    "Seulement s'il provoque une douleur",
+                    "Uniquement après 70 ans"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Quelle est la différence entre le dépistage et le diagnostic ?",
+                new String[]{
+                    "Il n'y a aucune différence",
+                    "Le dépistage recherche une maladie chez une personne sans symptômes, tandis que le diagnostic cherche à confirmer une suspicion",
+                    "Le diagnostic est réalisé uniquement à domicile",
+                    "Le dépistage confirme toujours la présence d'un cancer"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "À quoi sert une biopsie mammaire ?",
+                new String[]{
+                    "À mesurer la tension artérielle",
+                    "À prélever un échantillon de tissu pour l'analyser",
+                    "À éliminer directement toutes les cellules cancéreuses",
+                    "À mesurer la taille du sein"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Que signifie le terme « métastase » ?",
+                new String[]{
+                    "Une disparition spontanée du cancer",
+                    "Une propagation des cellules cancéreuses vers d'autres parties du corps",
+                    "Une infection bactérienne",
+                    "Une réaction allergique"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Quel est le principe de la radiothérapie ?",
+                new String[]{
+                    "Utiliser des rayonnements pour détruire les cellules cancéreuses",
+                    "Utiliser uniquement des antibiotiques",
+                    "Remplacer le sang du patient",
+                    "Renforcer les muscles du sein"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Quel est l'objectif principal de la chimiothérapie ?",
+                new String[]{
+                    "Détruire ou ralentir la multiplication des cellules cancéreuses à l'aide de médicaments",
+                    "Traiter uniquement les infections",
+                    "Améliorer la vision",
+                    "Remplacer la mammographie"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "L'activité physique régulière peut-elle contribuer à réduire le risque de cancer du sein ?",
+                new String[]{
+                    "Non, elle n'a aucun effet",
+                    "Oui, elle peut contribuer à réduire le risque",
+                    "Oui, elle garantit une protection totale",
+                    "Seulement chez les adolescentes"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Pourquoi est-il important de connaître l'apparence habituelle de ses seins ?",
+                new String[]{
+                    "Pour reconnaître plus facilement tout changement inhabituel",
+                    "Pour éviter les consultations médicales",
+                    "Pour remplacer les examens de dépistage",
+                    "Pour déterminer son âge biologique"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Que faut-il faire lorsqu'on découvre une nouvelle boule dans le sein, même sans douleur ?",
+                new String[]{
+                    "Attendre plusieurs mois sans rien faire",
+                    "Masser fortement la zone concernée",
+                    "Prendre uniquement des vitamines",
+                    "Consulter un professionnel de santé"
+                },
+                3
+            ),
+            new QuizQuestion(
+                "Quelle partie du sein est principalement constituée de lobules et de canaux qui produisent et transportent le lait ?",
+                new String[]{
+                    "Le tissu mammaire glandulaire",
+                    "Les côtes",
+                    "Les muscles du bras",
+                    "La peau du ventre"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Quel est le type de cancer du sein le plus fréquent ?",
+                new String[]{
+                    "Le carcinome canalaire",
+                    "Le cancer des os",
+                    "Le cancer du cerveau",
+                    "Le cancer de la peau"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Le cancer du sein peut-il se développer sans provoquer de douleur ?",
+                new String[]{
+                    "Non, il provoque toujours une douleur intense",
+                    "Oui, il peut être indolore, surtout au début",
+                    "Seulement chez les femmes âgées",
+                    "Uniquement pendant la grossesse"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "À quel âge le dépistage du cancer du sein est-il généralement proposé tous les deux ans dans le programme organisé en France aux femmes à risque moyen ?",
+                new String[]{
+                    "Entre 20 et 25 ans",
+                    "Entre 30 et 35 ans",
+                    "Entre 50 et 74 ans",
+                    "Après 80 ans uniquement"
+                },
+                2
+            ),
+            new QuizQuestion(
+                "Quel comportement contribue à réduire le risque de cancer du sein ?",
+                new String[]{
+                    "Limiter la consommation d'alcool",
+                    "Augmenter la consommation de tabac",
+                    "Éviter toute activité physique",
+                    "Consommer régulièrement des boissons sucrées"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Le port d'un soutien-gorge à armatures provoque-t-il le cancer du sein ?",
+                new String[]{
+                    "Oui, systématiquement",
+                    "Oui, après plusieurs années",
+                    "Non, aucune preuve scientifique fiable ne démontre ce lien",
+                    "Seulement chez les femmes de plus de 40 ans"
+                },
+                2
+            ),
+            new QuizQuestion(
+                "Une mammographie normale signifie-t-elle qu'une femme ne développera jamais de cancer du sein ?",
+                new String[]{
+                    "Oui, elle garantit une protection permanente",
+                    "Non, elle ne garantit pas l'absence future de cancer",
+                    "Oui, pendant au moins 20 ans",
+                    "Non, car la mammographie ne sert jamais au dépistage"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Pourquoi peut-on réaliser une échographie mammaire ?",
+                new String[]{
+                    "Pour examiner plus précisément certaines anomalies du sein",
+                    "Pour mesurer la température du corps",
+                    "Pour remplacer systématiquement la biopsie",
+                    "Pour examiner les poumons"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Quel est le rôle de l'analyse anatomopathologique après une biopsie ?",
+                new String[]{
+                    "Identifier la nature des cellules prélevées et rechercher la présence éventuelle de cellules cancéreuses",
+                    "Mesurer le taux de sucre dans le sang",
+                    "Déterminer la taille des os",
+                    "Mesurer la pression artérielle"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Pourquoi les médecins recherchent-ils les récepteurs hormonaux dans certaines tumeurs du sein ?",
+                new String[]{
+                    "Pour savoir si la tumeur peut répondre à un traitement hormonal",
+                    "Pour déterminer la couleur des yeux",
+                    "Pour mesurer la température de la tumeur",
+                    "Pour connaître le groupe sanguin"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Quel est le rôle de la chirurgie dans le traitement du cancer du sein ?",
+                new String[]{
+                    "Empêcher définitivement toute autre maladie",
+                    "Traiter uniquement les douleurs musculaires",
+                    "Remplacer tous les autres traitements dans chaque cas",
+                    "Retirer la tumeur ou une partie du sein, selon la situation"
+                },
+                3
+            ),
+            new QuizQuestion(
+                "Qu'est-ce qu'une mastectomie ?",
+                new String[]{
+                    "Une opération visant à retirer une partie ou la totalité du sein",
+                    "Un examen radiologique du cœur",
+                    "Une analyse de sang",
+                    "Une séance de chimiothérapie"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Toutes les patientes atteintes d'un cancer du sein ont-elles besoin de chimiothérapie ?",
+                new String[]{
+                    "Oui, sans exception",
+                    "Non, le traitement dépend du type et du stade du cancer, ainsi que d'autres caractéristiques",
+                    "Oui, uniquement après une chirurgie",
+                    "Non, la chimiothérapie n'est jamais utilisée"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Quel est l'objectif de l'hormonothérapie dans certains cancers du sein ?",
+                new String[]{
+                    "Bloquer l'action ou la production de certaines hormones qui favorisent la croissance tumorale",
+                    "Augmenter systématiquement la production d'œstrogènes",
+                    "Remplacer la chirurgie dans tous les cas",
+                    "Traiter les infections bactériennes"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Pourquoi certaines patientes reçoivent-elles une thérapie ciblée ?",
+                new String[]{
+                    "Pour agir sur des caractéristiques spécifiques des cellules cancéreuses",
+                    "Pour renforcer uniquement les cheveux",
+                    "Pour remplacer tous les examens médicaux",
+                    "Pour traiter les fractures osseuses"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "La perte de cheveux est-elle un effet secondaire possible de certains traitements contre le cancer du sein ?",
+                new String[]{
+                    "Oui, notamment avec certaines chimiothérapies",
+                    "Non, aucun traitement ne peut provoquer cela",
+                    "Oui, mais uniquement après une radiographie",
+                    "Non, elle est toujours liée à l'âge"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Pourquoi le suivi médical reste-t-il important après le traitement du cancer du sein ?",
+                new String[]{
+                    "Pour surveiller la santé de la patiente, détecter une éventuelle récidive et gérer les effets à long terme",
+                    "Pour éviter toute activité physique",
+                    "Pour supprimer le besoin de consulter un médecin à l'avenir",
+                    "Pour garantir qu'aucune autre maladie ne se développera"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Quel rôle peut jouer le soutien psychologique chez une personne atteinte d'un cancer du sein ?",
+                new String[]{
+                    "Il peut aider à gérer les émotions, le stress et les difficultés liées à la maladie",
+                    "Il remplace tous les traitements médicaux",
+                    "Il accélère toujours la disparition de la tumeur",
+                    "Il est inutile pendant et après le traitement"
+                },
+                0
+            ),
+            new QuizQuestion(
+                "Une femme ayant des antécédents familiaux de cancer du sein devrait-elle en parler à son médecin ?",
+                new String[]{
+                    "Non, cela ne change jamais rien",
+                    "Oui, pour évaluer son risque et discuter d'un suivi adapté",
+                    "Seulement si elle présente déjà une douleur",
+                    "Uniquement après avoir développé un cancer"
+                },
+                1
+            ),
+            new QuizQuestion(
+                "Quelle affirmation concernant le cancer du sein est correcte ?",
+                new String[]{
+                    "Le cancer du sein touche uniquement les femmes âgées",
+                    "Tous les cancers du sein évoluent de la même manière",
+                    "Un diagnostic précoce peut améliorer les chances de traitement et de survie",
+                    "Une personne atteinte d'un cancer du sein ne peut jamais guérir"
+                },
+                2
+            )
+        };
+    }
+
     void quiz() {
-        start(this::home, tr("Où retrouver les sources d’une fiche ?", "أين تجدين مصادر البطاقات؟"));
+        quizStep(quizQuestions(), 0, 0, 0);
+    }
+
+    private void quizStep(QuizQuestion[] questions, int index, int[] counts) {
+        quizStep(questions, index, counts[0], counts[1]);
+    }
+
+    private void quizStep(QuizQuestion[] questions, int index, int correctCount, int wrongCount) {
+        if (index >= questions.length) {
+            quizResult(questions, correctCount, wrongCount);
+            return;
+        }
+        QuizQuestion current = questions[index];
+        start(this::home, current.question);
         tabs(-1);
+        a.text(tr(
+                "Question " + (index + 1) + " / " + questions.length,
+                "السؤال " + (index + 1) + " / " + questions.length
+        ));
+        TextView score = a.text(tr(
+                "Bonnes réponses : " + correctCount + "  |  Mauvaises réponses : " + wrongCount,
+                "صحيحة: " + correctCount + "  |  خاطئة: " + wrongCount
+        ));
         TextView result = a.text("");
-        Button open = a.go(s(R.string.library), library::open);
-        open.setContentDescription(tr("Ouvrir la bibliothèque","افتحي المكتبة"));
-        open.setVisibility(View.GONE);
-        for (int id : new int[]{R.string.library, R.string.directory}) {
-            a.link(s(id), () -> {
-                boolean correct = id == R.string.library;
-                result.setText(correct ? tr("Bravo ! La source figure sous le contenu de la fiche.","إجابة صحيحة")
-                        : tr("Essayez encore.","حاولي مجددًا"));
-                open.setVisibility(correct ? View.VISIBLE : View.GONE);
+        boolean isLast = index == questions.length - 1;
+        int[] counts = {correctCount, wrongCount};
+        boolean[] answered = {false};
+        Button next = a.go(
+                isLast ? tr("Voir le résultat", "عرض النتيجة") : tr("Question suivante", "السؤال التالي"),
+                () -> quizStep(questions, index + 1, counts)
+        );
+        next.setVisibility(View.GONE);
+        String[] options = current.options;
+        for (int i = 0; i < options.length; i++) {
+            final int choice = i;
+            a.link(options[i], () -> {
+                if (answered[0]) return;
+                answered[0] = true;
+                boolean correct = choice == current.correctIndex;
+                if (correct) {
+                    counts[0]++;
+                    result.setText(tr("Bravo !", "إجابة صحيحة!"));
+                } else {
+                    counts[1]++;
+                    result.setText(tr(
+                            "Incorrect. Bonne réponse : " + options[current.correctIndex],
+                            "إجابة خاطئة. الإجابة الصحيحة: " + options[current.correctIndex]
+                    ));
+                }
+                score.setText(tr(
+                        "Bonnes réponses : " + counts[0] + "  |  Mauvaises réponses : " + counts[1],
+                        "صحيحة: " + counts[0] + "  |  خاطئة: " + counts[1]
+                ));
+                next.setVisibility(View.VISIBLE);
             });
         }
-        open.bringToFront();
+        next.bringToFront();
+    }
+
+    private void quizResult(QuizQuestion[] questions, int correctCount, int wrongCount) {
+        start(this::home, tr("Résultat du quiz", "نتيجة المسابقة"));
+        tabs(-1);
+        a.text(tr("Bonnes réponses : " + correctCount, "الإجابات الصحيحة: " + correctCount));
+        a.text(tr("Mauvaises réponses : " + wrongCount, "الإجابات الخاطئة: " + wrongCount));
+        a.text(tr(
+                "Score : " + correctCount + " / " + questions.length,
+                "النتيجة: " + correctCount + " / " + questions.length
+        ));
+        a.go(tr("Recommencer", "إعادة المحاولة"), this::quiz);
+        Button open = a.link(s(R.string.library), library::open);
+        open.setContentDescription(tr("Ouvrir la bibliothèque", "افتحي المكتبة"));
     }
 }
